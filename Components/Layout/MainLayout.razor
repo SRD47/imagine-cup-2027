@@ -1,0 +1,21 @@
+﻿@inherits LayoutComponentBase
+
+<div class="app-shell">
+    <header class="site-header">
+        <a class="brand" href="/" aria-label="Starter home">Starter</a>
+
+        <nav aria-label="Main navigation">
+            <NavLink href="/" Match="NavLinkMatch.All">Home</NavLink>
+            <NavLink href="/about">About</NavLink>
+        </nav>
+    </header>
+
+    <main class="page-content">
+        @Body
+    </main>
+
+    <footer class="site-footer">
+        <span>Blazor starter</span>
+        <span>Static server-rendered UI</span>
+    </footer>
+</div>
