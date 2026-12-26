@@ -1,22 +1,208 @@
 ﻿@page "/"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
 
-<PageTitle>Home | Starter</PageTitle>
+<PageTitle>Report Analyzer | Starter</PageTitle>
 
-<section class="hero">
-    <p class="eyebrow">A simple place to begin</p>
-    <h1>Your next project starts here.</h1>
-    <p class="hero-copy">
-        This is a clean Blazor foundation with a shared layout, navigation, and static server-rendered pages.
-        Replace this starter content as your project takes shape.
-    </p>
-    <NavLink class="text-link" href="/about">Explore the starter <span aria-hidden="true">&rarr;</span></NavLink>
-</section>
+<div class="report-page">
+    <header class="report-intro">
+        <p class="eyebrow">Scenario demo</p>
+        <h1>Report analyzer</h1>
+        <p>
+            Submit a report and review a sample analysis. This demo uses predefined mock responses,
+            not a backend or a real AI service.
+        </p>
+    </header>
 
-<section class="starter-section" aria-labelledby="starter-heading">
-    <p class="eyebrow">Getting started</p>
-    <h2 id="starter-heading">A small foundation, ready to grow</h2>
-    <div class="starter-card">
-        <h3>Add your first feature</h3>
-        <p>Create pages and components that fit your project. The app currently has no domain-specific logic or services.</p>
+    <div class="report-grid">
+        <section class="report-card" aria-labelledby="report-form-heading">
+            <div class="card-heading">
+                <span class="step-marker" aria-hidden="true">01</span>
+                <div>
+                    <p class="eyebrow">Report details</p>
+                    <h2 id="report-form-heading">What happened?</h2>
+                </div>
+            </div>
+
+            <EditForm Model="Form!" OnValidSubmit="Analyze" FormName="ReportAnalysis">
+                <DataAnnotationsValidator />
+                <ValidationSummary class="validation-summary" />
+
+                <div class="form-grid">
+                    <div class="form-field form-field-wide">
+                        <label for="report-title">Report title</label>
+                        <InputText id="report-title" class="form-control" @bind-Value="Form!.Title" placeholder="Give this report a short title" />
+                        <ValidationMessage For="@(() => Form!.Title)" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="report-category">Scenario</label>
+                        <InputSelect id="report-category" class="form-control" @bind-Value="Form!.Category">
+                            <option value="Operations" selected="@(Form!.Category == "Operations")">Operations</option>
+                            <option value="Safety" selected="@(Form!.Category == "Safety")">Safety</option>
+                            <option value="Customer experience" selected="@(Form!.Category == "Customer experience")">Customer experience</option>
+                            <option value="Technology" selected="@(Form!.Category == "Technology")">Technology</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="report-severity">Severity</label>
+                        <InputSelect id="report-severity" class="form-control" @bind-Value="Form!.Severity">
+                            <option value="Low" selected="@(Form!.Severity == "Low")">Low</option>
+                            <option value="Medium" selected="@(Form!.Severity == "Medium")">Medium</option>
+                            <option value="High" selected="@(Form!.Severity == "High")">High</option>
+                            <option value="Critical" selected="@(Form!.Severity == "Critical")">Critical</option>
+                        </InputSelect>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="report-location">Location or team <span class="optional-label">Optional</span></label>
+                        <InputText id="report-location" class="form-control" @bind-Value="Form!.Location" placeholder="For example, North office" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="report-date">Date observed</label>
+                        <InputDate id="report-date" class="form-control" @bind-Value="Form!.DateObserved" />
+                    </div>
+
+                    <div class="form-field form-field-wide">
+                        <label for="report-description">Report details</label>
+                        <InputTextArea id="report-description" class="form-control form-textarea" @bind-Value="Form!.Description" placeholder="Describe the scenario and its impact..." />
+                        <ValidationMessage For="@(() => Form!.Description)" />
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button class="analyze-button" type="submit">Analyze report <span aria-hidden="true">&rarr;</span></button>
+                    <p>Sample output only. No information is sent to a service.</p>
+                </div>
+            </EditForm>
+        </section>
+
+        <section class="analysis-card" aria-labelledby="analysis-heading" aria-live="polite">
+            @if (Analysis is null)
+            {
+                <div class="analysis-empty">
+                    <span class="step-marker" aria-hidden="true">02</span>
+                    <p class="eyebrow">Mock analysis</p>
+                    <h2 id="analysis-heading">Your report summary will appear here</h2>
+                    <p>Complete the report details and select <strong>Analyze report</strong> to see a sample result.</p>
+                </div>
+            }
+            else
+            {
+                <div class="analysis-result">
+                    <div class="result-header">
+                        <div>
+                            <p class="eyebrow">Mock analysis</p>
+                            <h2 id="analysis-heading">Analysis complete</h2>
+                        </div>
+                        <span class="result-badge">Sample</span>
+                    </div>
+
+                    <h3 class="result-title">@Form!.Title</h3>
+                    <p class="submitted-description">@Form!.Description</p>
+                    <p class="analysis-summary">@Analysis.Summary</p>
+
+                    <dl class="analysis-details">
+                        <div>
+                            <dt>Scenario</dt>
+                            <dd>@Form!.Category</dd>
+                        </div>
+                        <div>
+                            <dt>Severity</dt>
+                            <dd><span class="priority-badge priority-@Form!.Severity.ToLowerInvariant()">@Form!.Severity</span> @Analysis.PriorityLabel</dd>
+                        </div>
+                        <div>
+                            <dt>Date observed</dt>
+                            <dd>@Form!.DateObserved.ToString("MMM d, yyyy")</dd>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Form!.Location))
+                        {
+                            <div>
+                                <dt>Location or team</dt>
+                                <dd>@Form!.Location</dd>
+                            </div>
+                        }
+                    </dl>
+
+                    <div class="next-steps">
+                        <h3>Suggested next steps</h3>
+                        <ol>
+                            @foreach (var step in Analysis.NextSteps)
+                            {
+                                <li>@step</li>
+                            }
+                        </ol>
+                    </div>
+
+                    <p class="analysis-disclaimer">Illustrative scenario output for demonstration only.</p>
+                </div>
+            }
+        </section>
     </div>
-</section>
+</div>
+
+@code {
+    [SupplyParameterFromForm(FormName = "ReportAnalysis")]
+    private ReportFormModel? Form { get; set; }
+
+    private MockAnalysis? Analysis { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Form ??= new();
+    }
+
+    private void Analyze()
+    {
+        var form = Form!;
+        var scenario = form.Category switch
+        {
+            "Safety" => (
+                "The report describes a possible safety concern. Confirm immediate safeguards and make sure follow-up has a clear owner.",
+                new[]
+                {
+                    "Check whether anyone needs immediate assistance.",
+                    "Notify the appropriate safety contact and document the response.",
+                    "Review the situation again after the agreed follow-up."
+                }),
+            "Customer experience" => (
+                "The report points to a possible customer experience issue. Confirm who was affected and close the feedback loop.",
+                new[]
+                {
+                    "Acknowledge the reported experience.",
+                    "Review the interaction and identify a practical improvement.",
+                    "Follow up with the customer or team when resolved."
+                }),
+            "Technology" => (
+                "The report may indicate a technology issue. Verify the affected system and coordinate a clear recovery plan.",
+                new[]
+                {
+                    "Confirm the affected users, systems, and time period.",
+                    "Route the issue to the appropriate support owner.",
+                    "Record the resolution and any preventive follow-up."
+                }),
+            _ => (
+                "The report identifies an operational scenario. Review the current workflow and coordinate an owner for follow-up.",
+                new[]
+                {
+                    "Confirm the scope and impact of the report.",
+                    "Assign an owner to review the affected process.",
+                    "Track the agreed action through completion."
+                })
+        };
+
+        var priorityLabel = form.Severity switch
+        {
+            "Critical" => "Immediate review",
+            "High" => "Prompt review",
+            "Medium" => "Review soon",
+            _ => "Routine follow-up"
+        };
+
+        Analysis = new MockAnalysis(priorityLabel, scenario.Item1, scenario.Item2);
+    }
+
+    private sealed record MockAnalysis(string PriorityLabel, string Summary, string[] NextSteps);
+}
